@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Croissou French</title>
+<meta name="claude:search" content="A playful French vocabulary trainer in the style of Duolingo, with a cartoon croissant mascot. Learners translate Spanish words and phrases into French by typing or by picking from five options in rounds of fifteen, study a full word list marked green or orange, and follow daily and weekly accuracy on an animated chart.">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="Croissou">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#3d5afe">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cheeky cartoon coach, warm and loud. IDEA: a Paris café sticker sheet come to life.
+   PICTURE: Croissou, a croissant in a beret who reacts to every answer. COLOUR and TYPE: butter ground,
+   French blue, tomato red, mint green for right, tangerine for to-learn; Fredoka + Nunito.
+   LAYOUT: one card at a time, chunky outlines, hard offset shadows; tabs at the bottom on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#fff3cf,#1c1936);--card:light-dark(#ffffff,#2a2650);--ink:light-dark(#1d1a2f,#fff3cf);--soft:light-dark(#6b6580,#b8b2d6);--line:light-dark(#1d1a2f,#0d0b1c);--blue:#3d5afe;--red:#ff4f5e;--green:#21c37a;--orange:#ff9419;--yellow:#ffd23f;--pink:#ff9ec4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;background-image:radial-gradient(light-dark(#ffe59a,#26224a) 2px,transparent 2.5px);background-size:26px 26px}
+h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit}
+.btn{border:3px solid var(--line);border-radius:16px;background:var(--card);padding:12px 18px;min-height:48px;font-family:Fredoka,sans-serif;font-weight:600;font-size:16px;box-shadow:0 5px 0 var(--line);cursor:pointer;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid var(--yellow);outline-offset:2px}
+.btn.blue{background:var(--blue);color:#fff}.btn.green{background:var(--green);color:#10291c}.btn.red{background:var(--red);color:#fff}.btn.ghost{box-shadow:none;border-width:2px;background:transparent}
+.card{background:var(--card);border:3px solid var(--line);border-radius:24px;box-shadow:0 7px 0 var(--line)}
+.wrap{max-width:860px;margin:0 auto;padding:18px max(4vw,14px) 110px}
+.hide{display:none!important}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes shake{20%,60%{transform:translateX(-8px) rotate(-3deg)}40%,80%{transform:translateX(8px) rotate(3deg)}}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-2deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:3px solid var(--line)}
+.top .in{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:8px max(4vw,14px)}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;margin-inline-end:auto}
+.logo svg{width:48px;height:42px}
+.logo b{font-family:Fredoka;font-size:23px}
+.logo b i{font-style:normal;color:var(--blue)}
+.streak{font-family:Fredoka;font-weight:600;background:var(--yellow);color:#1d1a2f;border:3px solid var(--line);border-radius:99px;padding:4px 12px;white-space:nowrap}
+nav.tabs{display:flex;gap:8px}
+nav.tabs a{font-family:Fredoka;font-weight:600;text-decoration:none;color:var(--ink);padding:8px 14px;border-radius:14px;border:3px solid transparent;display:flex;align-items:center;gap:6px;white-space:nowrap}
+nav.tabs a svg{width:22px;height:22px}
+nav.tabs a[aria-current=page]{background:var(--card);border-color:var(--line);box-shadow:0 4px 0 var(--line)}
+@media(max-width:760px){
+ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:3px solid var(--line);justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ nav.tabs a{flex-direction:column;font-size:11px;padding:6px 4px;gap:2px;flex:1;min-height:52px;justify-content:center}
+ nav.tabs a[aria-current=page]{box-shadow:none;background:var(--yellow);color:#1d1a2f}
+ .logo b{font-size:19px}
+}
+</style>
+<header class="top"><div class="in">
+ <a class="logo" href="#inicio" aria-label="Croissou, inicio"><svg viewBox="0 0 140 124" aria-hidden="true"><use href="#croi"/></svg><b>Croiss<i>ou</i></b></a>
+ <span class="streak" id="streak" title="Días seguidos practicando">🔥 0</span>
+ <nav class="tabs" aria-label="Secciones">
+  <a href="#escribir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>Escribir</a>
+  <a href="#elegir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M11 7h9M11 17h9"/></svg>Elegir</a>
+  <a href="#lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/></svg>Lista</a>
+  <a href="#progreso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 19l5-6 4 3 7-9"/></svg>Progreso</a>
+ </nav>
+</div></header>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="croi" viewBox="0 0 140 124">
+  <g stroke="#1d1a2f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M42 100 l-6 16 h-8 M98 100 l6 16 h8" fill="none"/>
+   <path d="M8 96 C14 38 50 16 70 16 C90 16 126 38 132 96 C118 86 104 84 98 90 C96 66 84 54 70 54 C56 54 44 66 42 90 C36 84 22 86 8 96Z" fill="#f6a93b"/>
+   <path d="M34 52 C40 42 48 32 50 24M106 52 C100 42 92 32 90 24M22 74 C28 68 34 62 40 58M118 74 C112 68 106 62 100 58" fill="none" stroke="#c4681a" stroke-width="3"/>
+   <ellipse cx="70" cy="13" rx="23" ry="8" fill="#3d5afe"/><path d="M70 5 v-5" fill="none"/>
+  </g>
+  <circle cx="60" cy="33" r="7" fill="#fff" stroke="#1d1a2f" stroke-width="2.5"/><circle cx="80" cy="33" r="7" fill="#fff" stroke="#1d1a2f" stroke-width="2.5"/>
+  <circle cx="61.5" cy="34" r="3.3" fill="#1d1a2f"/><circle cx="81.5" cy="34" r="3.3" fill="#1d1a2f"/>
+  <circle cx="51" cy="43" r="4.5" fill="#ff9ec4"/><circle cx="89" cy="43" r="4.5" fill="#ff9ec4"/>
+  <path d="M63 43 Q70 50 77 43" fill="none" stroke="#1d1a2f" stroke-width="3" stroke-linecap="round"/>
+ </symbol>
+</svg>
+
+<main class="wrap">
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 18px;margin-bottom:16px;background:var(--blue);color:#fff}
+.hero h1{font-size:clamp(24px,4vw,34px)}
+.hero p{margin:6px 0 0;font-size:16px;max-width:34ch}
+.hero .mas{display:grid;place-items:center}
+.bubble{font-size:14px;position:relative;background:#fff;color:#1d1a2f;border:3px solid var(--line);border-radius:18px;padding:8px 14px;font-family:Fredoka;font-weight:600;margin-bottom:8px;max-width:260px;text-align:center}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-12px;width:16px;height:16px;background:#fff;border:3px solid var(--line);border-top:0;border-left:0;transform:translateX(-50%) rotate(45deg)}
+.mascot{width:min(130px,26vw);animation:bob 2.6s ease-in-out infinite}
+.meter{height:22px;border:3px solid var(--line);border-radius:99px;background:light-dark(#fff3cf,#1c1936);overflow:hidden;display:flex}
+.meter i{display:block;height:100%;transition:width .6s}
+.meter .g{background:var(--green)}.meter .o{background:var(--orange)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-weight:800;font-size:13px;color:inherit}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--line);vertical-align:-1px;margin-inline-end:5px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mode{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center;padding:12px 14px;text-decoration:none;color:var(--ink);transition:transform .12s}
+.mode:hover{transform:translateY(-3px) rotate(-.5deg)}
+.mode .ic{grid-row:span 2;width:46px;height:46px;border:3px solid var(--line);border-radius:14px;display:grid;place-items:center;font-family:Fredoka;font-size:25px;font-weight:700}
+.mode h3{font-size:19px;align-self:end}.mode p{margin:2px 0 0;align-self:start;color:var(--soft);font-size:14px}
+@media(max-width:600px){.hero{padding:12px 14px;gap:8px}.hero h1{font-size:24px}.legend{font-size:12px}.meter{height:16px}.hero .bubble{display:none}.hero p{display:none}.hero h1{margin-bottom:10px}.mascot{width:78px}.modes{grid-template-columns:1fr;gap:10px}.mode p{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mode{padding:10px 12px}.mode .ic{width:40px;height:40px;font-size:20px}}
+</style>
+<section id="v-inicio" class="view">
+ <div class="card hero">
+  <div>
+   <h1>Bonjour, Óscar&nbsp;!</h1>
+   <p>Rondas de 15, palabras de C1 a C2 y una familia política a la que impresionar.</p>
+   <div style="margin-top:18px">
+    <div class="meter" id="hm"><i class="g" style="width:0"></i><i class="o" style="width:0"></i></div>
+    <div class="legend" id="hl"></div>
+   </div>
+  </div>
+  <div class="mas"><div class="bubble" id="say">On y va ?</div><svg class="mascot" viewBox="0 0 140 124" aria-hidden="true"><use href="#croi"/></svg></div>
+ </div>
+ <div class="modes">
+  <a class="card mode" href="#escribir"><div class="ic" style="background:var(--yellow);color:#1d1a2f">Aa</div><h3>Escribir</h3><p>Te doy la palabra en español; tú la escribes en francés.</p></a>
+  <a class="card mode" href="#elegir"><div class="ic" style="background:var(--pink);color:#1d1a2f">5</div><h3>Elegir</h3><p>Cinco opciones, una correcta. Un toque y listo.</p></a>
+  <a class="card mode" href="#lista"><div class="ic" style="background:var(--green);color:#10291c">✓</div><h3>Lista completa</h3><p id="listcount">Todas las palabras y frases de la guía, en verde o naranja.</p></a>
+  <a class="card mode" href="#progreso"><div class="ic" style="background:var(--orange);color:#1d1a2f">%</div><h3>Progreso</h3><p>Aciertos por día y por semana, con gráfica.</p></a>
+ </div>
+</section>
+
+<style>
+.qhead{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.qhead .meter{flex:1;height:20px}
+.qhead .meter i{background:var(--green)}
+.qhead .x{border:none;background:none;font-size:27px;line-height:1;cursor:pointer;color:var(--soft);padding:6px;min-width:44px;min-height:44px}
+.qnum{font-family:Fredoka;font-weight:700;white-space:nowrap}
+.setup{padding:20px;display:grid;gap:14px}
+.setup label{font-weight:800}
+.setup select{font-size:16px;width:100%;min-height:48px;border:3px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--bg)}
+.q{padding:22px;text-align:center;position:relative}
+.qmeta{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tag{font-size:12px;font-weight:800;border:2px solid var(--line);border-radius:99px;padding:2px 10px;background:var(--bg)}
+.tag.c2{background:var(--red);color:#fff}
+.prompt{font-size:clamp(26px,5.5vw,40px);font-weight:700;margin:6px 0 4px;text-wrap:balance}
+.hint{color:var(--soft);font-size:14px;margin:0 0 16px}
+.qrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+.qrow svg{width:86px}
+.ans{width:100%;font-size:19px;min-height:58px;border:3px solid var(--line);border-radius:16px;padding:10px 14px;background:var(--bg);font-weight:700}
+.acc{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0}
+.acc button{min-width:44px;min-height:44px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-weight:800;font-size:17px;cursor:pointer}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.acts .btn{flex:1 1 140px}
+.opts{display:grid;gap:10px;margin-top:8px}
+.opt{display:flex;align-items:center;gap:12px;text-align:start;width:100%;font-family:Nunito;font-weight:800;font-size:17px}
+.opt kbd{font-family:Fredoka;flex:none;width:30px;height:30px;border:2px solid var(--line);border-radius:9px;display:grid;place-items:center;font-size:14px;background:var(--bg)}
+.opt.right{background:var(--green);color:#10291c}.opt.wrong{background:var(--red);color:#fff;animation:shake .4s}
+.opt[disabled]{cursor:default}
+.fb{margin-top:16px;border:3px solid var(--line);border-radius:18px;padding:12px 14px;font-weight:800;text-align:start;display:flex;gap:12px;align-items:center;animation:pop .25s}
+.fb.ok{background:var(--green);color:#10291c}.fb.ko{background:var(--red);color:#fff}
+.fb svg{width:56px;flex:none}.fb>div{flex:1}
+.fb small{display:block;font-weight:700;opacity:.9}
+.timer{height:6px;background:rgba(0,0,0,.2);border-radius:9px;margin-top:8px;overflow:hidden}.timer i{display:block;height:100%;background:currentColor;width:100%}
+.q.bump svg.m{animation:pop .4s}.q.sad svg.m{animation:shake .4s}
+.res{padding:22px;text-align:center}
+.score{font-family:Fredoka;font-size:clamp(64px,16vw,110px);font-weight:700;line-height:1;margin:8px 0;animation:pop .5s}
+.score small{font-size:.4em;color:var(--soft)}
+.rlist{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px;text-align:start}
+.rlist li{border:2px solid var(--line);border-radius:14px;padding:8px 12px;display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:start;background:var(--bg)}
+.rlist b{display:block}.rlist span{color:var(--soft);font-size:13px}
+.jury{margin:0 auto 6px;max-width:720px}
+.jh{font-size:21px;margin-bottom:6px}
+.jrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-items:end}
+.pp{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.pp svg{width:100%;max-width:110px;overflow:visible}
+.jb{font:700 11px/1.2 Nunito,sans-serif;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:4px 6px;min-height:34px;display:grid;place-items:center;text-align:center;animation:pop .4s backwards;animation-delay:var(--d)}
+.jury.happy .pp svg{animation:hop .55s ease-in-out infinite alternate;animation-delay:var(--d)}
+.jury.sad .pp svg{animation:droop 2.4s ease-in-out infinite;animation-delay:var(--d)}
+.jury.angry .pp svg{animation:shake .5s infinite;animation-delay:var(--d)}
+.jury.angry .jb{background:var(--red);color:#fff}.jury.happy .jb{background:var(--green);color:#10291c}
+.tear{animation:tear 1.6s ease-in infinite}
+.steam{animation:steam 1s ease-out infinite}
+@keyframes hop{to{transform:translateY(-10px) rotate(3deg)}}
+@keyframes droop{50%{transform:translateY(4px) rotate(-2deg)}}
+@keyframes tear{0%{transform:translateY(0);opacity:1}100%{transform:translateY(26px);opacity:0}}
+@keyframes steam{0%{transform:translateY(4px) scale(.6);opacity:1}100%{transform:translateY(-14px) scale(1.2);opacity:0}}
+@media(max-width:600px){.jrow{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}.jb{font-size:11px}}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.conf i{position:absolute;top:-20px;width:12px;height:18px;border:2px solid var(--line);border-radius:3px;animation:fall 1.8s ease-in forwards}
+@media(max-width:600px){.qrow svg{width:60px}.q{padding:16px}.acc button{min-width:40px;min-height:40px;font-size:15px}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+<section id="v-quiz" class="view hide">
+ <div id="qsetup" class="card setup">
+  <h2 id="qtitle" style="font-size:27px">Escribir</h2>
+  <p id="qdesc" style="margin:0;color:var(--soft)"></p>
+  <label for="qtheme">Tema</label>
+  <select id="qtheme"></select>
+  <label for="qpool">Qué palabras</label>
+  <select id="qpool">
+   <option value="mix">Mezcla inteligente (más naranjas y nuevas)</option>
+   <option value="orange">Solo las que no sé (naranja)</option>
+   <option value="new">Solo nuevas</option>
+   <option value="all">Al azar, todas</option>
+  </select>
+  <button class="btn blue" id="qstart">¡Empezar 15 preguntas!</button>
+ </div>
+ <div id="qplay" class="hide">
+  <div class="qhead"><button class="x" id="qquit" aria-label="Salir de la ronda">×</button><div class="meter"><i id="qbar" style="width:0"></i></div><span class="qnum" id="qnum">1/15</span></div>
+  <div class="card q" id="qcard">
+   <div class="qmeta" id="qmeta"></div>
+   <div class="qrow"><svg class="m" viewBox="0 0 140 124" aria-hidden="true"><use href="#croi"/></svg><div><p class="hint" id="qask" style="margin:0">¿Cómo se dice en francés?</p><p class="prompt f" id="qprompt"></p></div></div>
+   <div id="qwrite">
+    <input class="ans" id="qin" autocomplete="off" autocapitalize="off" spellcheck="false" lang="fr" placeholder="Escribe en francés…" aria-label="Tu respuesta en francés">
+    <div class="acc" id="acc"></div>
+    <div class="acts"><button class="btn ghost" id="qskip">No lo sé</button><button class="btn blue" id="qgo">Comprobar ↵</button></div>
+   </div>
+   <div id="qchoose" class="opts"></div>
+   <div id="qfb"></div>
+  </div>
+ </div>
+ <div id="qres" class="card res hide"></div>
+</section>
+
+<style>
+.lhead{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin-bottom:12px}
+.lhead h2{font-size:31px}
+.lcount{font-weight:800;color:var(--soft)}
+.ltools{padding:12px;display:grid;gap:10px;margin-bottom:14px}
+.ltools input,.ltools select{width:100%;min-height:46px;border:3px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--bg);font-size:16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:2px solid var(--line);border-radius:99px;padding:6px 12px;background:var(--bg);font-weight:800;cursor:pointer;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lrow2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.words{display:grid;gap:10px}
+.w{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:3px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 4px 0 var(--line)}
+.w .bar{align-self:stretch;border-radius:9px;background:light-dark(#e7e1cf,#3a3566)}
+.w.g .bar{background:var(--green)}.w.o .bar{background:var(--orange)}
+.w .fr{font-weight:800;font-size:17px}
+.w .es{color:var(--soft);font-size:14px}
+.w .es em{font-style:normal;opacity:.75}
+.w .x{font-size:12.5px;line-height:1.4;margin-top:3px;color:light-dark(#4b4560,#cfc9e8)}
+.w .meta{font-size:11px;color:var(--soft);margin-top:2px}
+.study .w .fr{filter:blur(7px);cursor:pointer}.study .w.show .fr{filter:none}
+.sw{display:flex;gap:6px}
+.sw button{width:46px;height:46px;border:3px solid var(--line);border-radius:14px;cursor:pointer;font-weight:800;font-size:17px;background:var(--bg)}
+.sw .bg[aria-pressed=true]{background:var(--green);color:#10291c}.sw .bo[aria-pressed=true]{background:var(--orange);color:#1d1a2f}
+.more{margin:16px auto 0;display:block}
+@media(max-width:600px){.words{gap:8px}.w{gap:10px;padding:8px 10px;border-radius:14px;box-shadow:0 3px 0 var(--line)}.w .fr{font-size:16px;line-height:1.25}.w .es{font-size:14px;line-height:1.3}.w .x{font-size:12px}.w .meta{display:none}.sw{flex-direction:column;gap:5px}.sw button{width:40px;height:36px;border-radius:10px;font-size:15px}}
+</style>
+<section id="v-lista" class="view hide">
+ <div class="lhead"><h2>La gran lista</h2><span class="lcount" id="lcount"></span></div>
+ <div class="card ltools">
+  <div class="lrow2"><input id="lq" type="search" placeholder="Buscar en francés, español o inglés…" aria-label="Buscar"><button class="btn" id="lstudy" aria-pressed="false" style="min-height:46px;padding:6px 12px">Ocultar francés</button></div>
+  <div class="chips" id="lfil" role="group" aria-label="Filtrar por estado"></div>
+  <select id="ltheme" aria-label="Tema"></select>
+ </div>
+ <div class="words" id="words"></div>
+ <button class="btn more" id="lmore">Ver más</button>
+</section>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+.stat{padding:14px;text-align:center}
+.stat b{display:block;font-family:Fredoka;font-size:clamp(26px,6vw,38px);line-height:1.1}
+.stat span{font-size:12px;font-weight:800;color:var(--soft)}
+.chartc{padding:16px}
+.chartc .tg{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ln{fill:none;stroke:var(--blue);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.area{fill:var(--blue);opacity:.14}
+.pt{fill:var(--yellow);stroke:var(--line);stroke-width:3}
+.ax{stroke:var(--soft);stroke-width:1.5;stroke-dasharray:4 6}
+.lbl{font:700 11px Nunito,sans-serif;fill:var(--soft)}
+.val{font:700 12px Fredoka,sans-serif;fill:var(--ink)}
+.empty{text-align:center;padding:30px 10px;color:var(--soft);font-weight:800}
+.empty svg{width:120px;display:block;margin:0 auto 10px;animation:bob 2s infinite}
+table.log{width:100%;border-collapse:separate;border-spacing:0 8px;margin-top:6px}
+.log th{text-align:start;font-size:12px;color:var(--soft);padding:0 10px}
+.log td{background:var(--card);border-block:3px solid var(--line);padding:10px;font-weight:800}
+.log td:first-child{border-inline-start:3px solid var(--line);border-radius:14px 0 0 14px}
+.log td:last-child{border-inline-end:3px solid var(--line);border-radius:0 14px 14px 0}
+.log .n{text-align:end;white-space:nowrap}
+.pbar{height:12px;border:2px solid var(--line);border-radius:9px;background:var(--bg);overflow:hidden;min-width:60px}.pbar i{display:block;height:100%;background:var(--green)}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{min-height:240px}.log .hm{display:none}}
+</style>
+<section id="v-progreso" class="view hide">
+ <h2 style="font-size:31px">Tu progreso</h2>
+ <div class="stats">
+  <div class="card stat"><b id="s1">0</b><span>aciertos hoy</span></div>
+  <div class="card stat"><b id="s2">0%</b><span>% hoy</span></div>
+  <div class="card stat"><b id="s3">0</b><span>aciertos semana</span></div>
+  <div class="card stat"><b id="s4">0%</b><span>% total</span></div>
+ </div>
+ <div class="card chartc">
+  <div class="tg"><h3>Evolución del % de aciertos</h3><div class="chips" id="pper"><button class="chip" data-p="d" aria-pressed="true">Por día</button><button class="chip" data-p="w" aria-pressed="false">Por semana</button></div></div>
+  <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Gráfica del porcentaje de aciertos"></svg></div>
+ </div>
+ <table class="log stack" id="log"><thead><tr><th>Periodo</th><th class="n">Correctas</th><th class="n">Respondidas</th><th class="n">%</th><th class="hm"></th></tr></thead><tbody></tbody></table>
+ <p id="syncnote" style="color:var(--soft);font-size:13px;text-align:center"></p>
+ <div class="card" style="padding:14px;margin-top:10px">
+  <h3 style="font-size:18px">Pasar tu progreso a otra versión</h3>
+  <p style="margin:4px 0 10px;color:var(--soft);font-size:14px">Copia tu progreso aquí y pégalo en la otra versión de Croissou (por ejemplo, la que funciona sin internet). Se combinan sin borrar nada.</p>
+  <div class="acts" style="justify-content:flex-start;margin-top:0"><button class="btn" id="xcopy">Copiar mi progreso</button><button class="btn" id="xpaste">Pegar progreso</button></div>
+  <div id="xbox" class="hide" style="margin-top:10px"><textarea id="xtxt" rows="4" style="width:100%;font:13px monospace;border:3px solid var(--line);border-radius:12px;padding:8px;background:var(--bg);color:var(--ink)" placeholder="Pega aquí el texto copiado…"></textarea><button class="btn green" id="xgo" style="margin-top:8px">Importar</button></div>
+  <p id="xmsg" style="font-weight:800;margin:8px 0 0"></p>
+ </div>
+</section>
+
+</main>
+<div class="conf" id="conf"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TH={"Work and career":"Trabajo","Money and admin":"Dinero y trámites","Family":"Familia","Love and relationships":"Amor y pareja","Friends and social life":"Amigos y vida social","Hobbies and leisure":"Aficiones y ocio","Sport and fitness":"Deporte","Transport and travel":"Transporte y viajes","Home and daily routine":"Casa y día a día","Food and cooking":"Comida y cocina","The body and health":"Cuerpo y salud","Character and personality":"Carácter","Communication and opinion":"Comunicación y opinión","Town, nature and weather":"Ciudad, naturaleza y tiempo","Adverbs and adverbial phrases":"Adverbios","Idioms":"Expresiones","Proverbs":"Refranes","Core verbs":"Verbos clave","Core nouns":"Sustantivos clave","Faux amis":"Falsos amigos","Table phrases":"Frases para la mesa"};
+const PRAISE=["Magnifique !","Bravo !","Parfait !","Génial !","Chapeau !","Trop fort !","Nickel !"];
+const OOPS=["Oups !","Presque…","Mince !","Pas grave !","Aïe !"];
+let W=[], byId={};
+let S={status:{},days:{}};            // status: id -> [g|o, ts]; days: yyyy-mm-dd -> {r,t}
+const LS='croissou-v1';
+try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&j.status)S=j}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const dkey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parseD=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
+const monday=d=>{const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const fmt=(d,o)=>d.toLocaleDateString('es-ES',o||{day:'numeric',month:'short'});
+const st=id=>S.status[id]?.[0]||'';
+
+/* ---------- cloud sync (per-person, private) ---------- */
+let db=null, uid=null, cloudReady=false, writing=false, dirtyStatus=false, dirtyDays=new Set(), wt=0;
+function queueSave(){saveLocal();if(!cloudReady)return;clearTimeout(wt);wt=setTimeout(flush,700)}
+async function flush(){
+ if(!cloudReady||writing)return;writing=true;
+ try{
+  const col=db.collection('data/users/'+uid);
+  if(dirtyStatus){dirtyStatus=false;await col.doc('status').set({m:S.status})}
+  for(const k of [...dirtyDays]){dirtyDays.delete(k);await col.doc('d-'+k).set({d:k,r:S.days[k].r,t:S.days[k].t})}
+ }catch(e){console.warn('sync',e)}
+ writing=false; if(dirtyStatus||dirtyDays.size)setTimeout(flush,500);
+}
+(async()=>{
+ try{
+  const timer=new Promise(r=>setTimeout(()=>r(null),10000));
+  db=await Promise.race([window.claude?.use?.('db'),timer]);
+  const user=db&&await window.claude.use('user');
+  if(!db||!user){$('#syncnote').textContent='Progreso guardado en este dispositivo (funciona sin internet).';return}
+  uid=await user.id();
+  const col=db.collection('data/users/'+uid);
+  const snap=await col.get();
+  for(const d of snap.docs){
+   const v=d.data();
+   if(v.m){for(const[k,x]of Object.entries(v.m)){const l=S.status[k];if(!l||x[1]>l[1])S.status[k]=x}}
+   else if(v.d){const l=S.days[v.d];if(!l||v.t>l.t)S.days[v.d]={r:v.r,t:v.t}}
+  }
+  cloudReady=true;dirtyStatus=true;Object.keys(S.days).forEach(k=>dirtyDays.add(k));
+  saveLocal();flush();refresh();
+  $('#syncnote').textContent='Progreso guardado en tu cuenta: lo verás en cualquier dispositivo.';
+ }catch(e){console.warn(e);$('#syncnote').textContent='Progreso guardado en este dispositivo (funciona sin internet).'}
+})();
+
+function setStatus(id,s){S.status[id]=[s,Date.now()];dirtyStatus=true;queueSave()}
+function logAnswer(ok){const k=dkey();const d=S.days[k]||(S.days[k]={r:0,t:0});d.t++;if(ok)d.r++;dirtyDays.add(k);queueSave()}
+
+/* ---------- answer checking ---------- */
+const deacc=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/œ/g,'oe').replace(/æ/g,'ae');
+const base=s=>s.toLowerCase().replace(/[’`´]/g,"'").replace(/★/g,'').replace(/\([^)]*\)/g,' ').replace(/\bqq(n|ch)\b/g,' ').replace(/[.,!?;:«»"¡¿…]/g,' ').replace(/\s+/g,' ').trim();
+const noArt=s=>s.replace(/^(?:(?:le|la|les|un|une|des|du|se)\s+|(?:l|s|d)')/,'');
+function lev(a,b){if(Math.abs(a.length-b.length)>1)return 9;const p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let prev=p[0];p[0]=i;for(let j=1;j<=b.length;j++){const t=p[j];p[j]=Math.min(p[j]+1,p[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=t}}return p[b.length]}
+function alts(fr){const set=new Set([base(fr)]);const parts=fr.split(/\s+\/\s+|\s*;\s*/);for(const p of parts)set.add(base(p));
+ if(parts.length===2){const L=base(parts[0]).split(' '),R=base(parts[1]).split(' ');if(L.length>1){const pre=L.slice(0,-1),tail=R.slice(1);set.add([...pre,L.at(-1),...tail].join(' '));set.add([...pre,R[0],...tail].join(' '))}}
+ set.delete('');return[...set]}
+function grade(input,w){
+ const a=base(input);if(!a)return{ok:false};
+ const c=alts(w.fr);
+ if(c.includes(a))return{ok:true};
+ for(const x of c){if(noArt(a)===noArt(x))return{ok:true,note:'Ojo con el artículo: '+x}}
+ for(const x of c){if(deacc(noArt(a))===deacc(noArt(x)))return{ok:true,note:'¡Cuidado con los acentos! Se escribe: '+x}}
+ for(const x of c){const y=deacc(noArt(x));if(y.length>=7&&lev(deacc(noArt(a)),y)<=1)return{ok:true,note:'Casi perfecto, una errata. Es: '+x}}
+ return{ok:false};
+}
+
+/* ---------- pick questions ---------- */
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function pickRound(mode,theme,pool){
+ let L=W.filter(w=>!theme||w.t===theme);
+ if(mode==='write')L=L.filter(w=>w.fr.length<=42&&!/…/.test(w.fr)&&w.t!=='Proverbs');
+ if(pool==='orange')L=L.filter(w=>st(w.id)==='o');
+ if(pool==='new')L=L.filter(w=>!st(w.id));
+ if(L.length<15&&pool!=='all')L=L.concat(shuf(W.filter(w=>(!theme||w.t===theme)&&!L.includes(w))).slice(0,15-L.length));
+ const wt=w=>pool!=='mix'?1:({o:5,'':3,g:1}[st(w.id)]);
+ const out=[],bag=L.map(w=>({w,k:Math.random()**(1/wt(w))}));
+ bag.sort((a,b)=>b.k-a.k);for(const x of bag){if(out.length===15)break;out.push(x.w)}
+ return out;
+}
+function options(w){
+ const same=shuf(W.filter(x=>x.t===w.t&&x.fr!==w.fr));
+ const other=shuf(W.filter(x=>x.t!==w.t&&x.fr!==w.fr&&(x.k===w.k)));
+ const o=[w];for(const x of same.concat(other)){if(o.length===5)break;if(!o.some(y=>y.fr===x.fr))o.push(x)}
+ return shuf(o);
+}
+
+/* ---------- quiz ---------- */
+const ACC=['é','è','ê','à','â','ç','ô','û','ù','î','ï','ë','œ','’'];
+$('#acc').innerHTML=ACC.map(c=>`<button type="button" tabindex="-1" data-c="${c}">${c}</button>`).join('');
+$('#acc').addEventListener('mousedown',e=>e.preventDefault());
+$('#acc').addEventListener('click',e=>{const c=e.target.dataset.c;if(!c)return;const i=$('#qin'),p=i.selectionStart??i.value.length;i.value=i.value.slice(0,p)+c+i.value.slice(i.selectionEnd??p);i.focus();i.setSelectionRange(p+1,p+1)});
+let Q=null, autoT=0;
+function setup(mode){
+ Q=null;$('#qsetup').classList.remove('hide');$('#qplay').classList.add('hide');$('#qres').classList.add('hide');
+ $('#qtitle').textContent=mode==='write'?'Escribir':'Elegir';
+ $('#qdesc').textContent=mode==='write'?'Te doy una palabra o frase en español y la escribes en francés. Pulsa Intro para comprobar y otra vez para seguir.':'Te doy una palabra en español y eliges la traducción entre 5. Puedes pulsar 1–5 en el teclado.';
+ $('#qstart').dataset.mode=mode;
+}
+function start(mode){
+ Q={mode,items:pickRound(mode,$('#qtheme').value,$('#qpool').value),i:0,res:[],done:false};
+ $('#qsetup').classList.add('hide');$('#qplay').classList.remove('hide');show();
+}
+function show(){
+ clearTimeout(autoT);
+ const w=Q.items[Q.i];Q.done=false;
+ $('#qnum').textContent=(Q.i+1)+'/15';$('#qbar').style.width=(Q.i/15*100)+'%';
+ $('#qmeta').innerHTML=`<span class="tag">${esc(TH[w.t]||w.t)}</span>`+(w.c2?'<span class="tag c2">C2</span>':'')+(st(w.id)?`<span class="tag" style="background:var(--${st(w.id)==='g'?'green':'orange'});color:#1d1a2f">${st(w.id)==='g'?'la sabías':'por aprender'}</span>`:'<span class="tag">nueva</span>');
+ $('#qprompt').textContent=w.es;
+ $('#qfb').innerHTML='';$('#qcard').className='card q';
+ const wr=Q.mode==='write';$('#qwrite').classList.toggle('hide',!wr);$('#qchoose').classList.toggle('hide',wr);
+ if(wr){const i=$('#qin');i.value='';i.disabled=false;$('#qgo').textContent='Comprobar ↵';$('#qskip').classList.remove('hide');setTimeout(()=>i.focus(),30)}
+ else{Q.opts=options(w);$('#qchoose').innerHTML=Q.opts.map((o,k)=>`<button class="btn opt" data-k="${k}"><kbd>${k+1}</kbd><span>${esc(o.fr.replace(/★/g,''))}</span></button>`).join('')}
+}
+function answer(ok,note,given){
+ const w=Q.items[Q.i];Q.done=true;Q.res.push({w,ok,given});
+ setStatus(w.id,ok?'g':'o');logAnswer(ok);
+ $('#qcard').classList.add(ok?'bump':'sad');
+ const msg=ok?PRAISE[Math.random()*PRAISE.length|0]:OOPS[Math.random()*OOPS.length|0];
+ const sub=ok?(note?esc(note):esc(w.fr)+(w.en?` · <span style="opacity:.8">${esc(w.en)}</span>`:'')):'La respuesta es: <b>'+esc(w.fr)+'</b>';
+ $('#qfb').innerHTML=`<div class="fb ${ok?'ok':'ko'}"><svg viewBox="0 0 140 124" aria-hidden="true"><use href="#croi"/></svg><div><span class="f" style="font-size:21px">${msg}</span><small>${sub}</small>${Q.mode==='choose'||ok?'<div class="timer"><i></i></div>':''}</div></div>`;
+ $('#qbar').style.width=((Q.i+1)/15*100)+'%';
+ if(Q.mode==='write'){$('#qgo').textContent='Siguiente ↵';$('#qskip').classList.add('hide');$('#qgo').focus()}
+ const ms=ok?(note?2600:1100):(Q.mode==='choose'?2200:0);
+ if(ms){const t=$('#qfb .timer i');if(t){t.animate([{width:'100%'},{width:'0%'}],{duration:ms,fill:'forwards'})}autoT=setTimeout(next,ms)}
+}
+function next(){clearTimeout(autoT);if(!Q||!Q.done)return;Q.i++;if(Q.i>=15)results();else show()}
+function check(){
+ if(!Q)return;if(Q.done)return next();
+ const v=$('#qin').value;if(!v.trim()){$('#qin').focus();return}
+ const g=grade(v,Q.items[Q.i]);$('#qin').disabled=true;answer(g.ok,g.note,v);
+}
+$('#qgo').onclick=check;
+$('#qin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}});
+$('#qskip').onclick=()=>{if(Q&&!Q.done){$('#qin').disabled=true;answer(false,'','')}};
+$('#qchoose').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||Q.done)return;pickOpt(+b.dataset.k)});
+function pickOpt(k){
+ const w=Q.items[Q.i],o=Q.opts[k],ok=o.fr===w.fr;
+ $$('#qchoose .opt').forEach((b,j)=>{b.disabled=true;if(Q.opts[j].fr===w.fr)b.classList.add('right');else if(j===k)b.classList.add('wrong')});
+ answer(ok,'',o.fr);
+}
+document.addEventListener('keydown',e=>{
+ if(!Q||$('#v-quiz').classList.contains('hide')||$('#qplay').classList.contains('hide'))return;
+ if(Q.mode==='choose'&&!Q.done&&/^[1-5]$/.test(e.key))pickOpt(+e.key-1);
+ else if(Q.done&&e.key==='Enter'&&document.activeElement!==$('#qgo')&&document.activeElement!==$('#qin'))next();
+});
+$('#qfb').addEventListener('click',next);
+$('#qstart').onclick=()=>start($('#qstart').dataset.mode);
+$('#qquit').onclick=()=>{clearTimeout(autoT);setup(Q?.mode||'write')};
+function results(){
+ const n=Q.res.filter(r=>r.ok).length;
+ $('#qplay').classList.add('hide');const R=$('#qres');R.classList.remove('hide');
+ const say=n===15?'PARFAIT ! Belle-maman est conquise.':n>=12?'Excellent ! Ya casi eres de la familia.':n>=8?'Pas mal du tout ! Sigue así.':n>=4?'Courage ! Las naranjas son para repasar.':'Allez, on recommence !';
+ R.innerHTML=jury(n)+`
+  <p class="score">${n}<small> / 15</small></p><h2 style="font-size:25px">${esc(say)}</h2>
+  <div class="acts" style="margin-top:16px"><button class="btn blue" id="again">Otra ronda</button><a class="btn" href="#lista" style="text-decoration:none;text-align:center">Ver la lista</a></div>
+  <ul class="rlist">${Q.res.map(r=>`<li><span style="font-size:19px;color:var(--${r.ok?'green':'red'})">${r.ok?'✓':'✗'}</span><div><b>${esc(r.w.es)} → ${esc(r.w.fr)}</b>${!r.ok&&r.given?`<span>Tu respuesta: ${esc(r.given)}</span>`:''}</div></li>`).join('')}</ul>`;
+ $('#again').onclick=()=>start(Q.mode);
+ if(n>=10)confetti();refresh();
+}
+function confetti(){const c=$('#conf'),cols=['#3d5afe','#ff4f5e','#21c37a','#ffd23f','#ff9ec4','#ff9419'];c.innerHTML=Array.from({length:60},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%6]};animation-delay:${Math.random()*.6}s;animation-duration:${1.4+Math.random()}s"></i>`).join('');setTimeout(()=>c.innerHTML='',3000)}
+
+/* ---------- family jury (cartoon portraits) ---------- */
+const K='#1d1a2f';
+const HAT_RED=(y=0)=>`<g transform="translate(0 ${y})"><path d="M44 30 C38 18 30 16 26 20 C32 22 34 28 38 32Z M76 30 C82 18 90 16 94 20 C88 22 86 28 82 32Z" fill="#b8742f" stroke="${K}" stroke-width="2.5"/><path d="M26 58 C24 24 96 24 94 58Z" fill="#e3262d" stroke="${K}" stroke-width="3"/><rect x="22" y="50" width="76" height="14" rx="7" fill="#c51d23" stroke="${K}" stroke-width="3"/><g fill="#fff"><path d="M48 38 l2 4 l4 -1 l-3 3 l2 4 l-4 -2 l-3 3 l0 -4 l-4 -2 l4 -1Z"/><path d="M68 34 l2 4 l4 -1 l-3 3 l2 4 l-4 -2 l-3 3 l0 -4 l-4 -2 l4 -1Z"/></g></g>`;
+const CH=[
+ {id:'rubia',skin:'#f4caa9',lips:'#d4232b',
+  back:`<path d="M22 70 C14 96 20 116 34 118 C30 104 34 96 40 92 L80 92 C86 96 90 104 86 118 C100 116 106 96 98 70 C98 38 22 38 22 70Z" fill="#ecc276" stroke="${K}" stroke-width="3"/>`,
+  front:`<path d="M30 70 C30 56 44 54 52 60 C58 52 72 52 76 60 C84 54 92 60 90 72 C86 64 80 64 74 66 C70 60 60 60 56 66 C50 60 38 62 30 70Z" fill="#ecc276" stroke="${K}" stroke-width="2.5"/>`+HAT_RED(),
+  body:`<path d="M10 140 C14 112 34 104 60 104 C86 104 106 112 110 140Z" fill="#1f2a48" stroke="${K}" stroke-width="3"/><circle cx="34" cy="124" r="7" fill="none" stroke="#2bb5a3" stroke-width="4"/><circle cx="86" cy="126" r="7" fill="none" stroke="#2bb5a3" stroke-width="4"/><path d="M58 118 l4 8 l-8 0Z" fill="#23a05a"/><circle cx="72" cy="118" r="3" fill="#e3262d"/><circle cx="48" cy="132" r="3" fill="#fff"/>`},
+ {id:'perro',dog:true},
+ {id:'abuelo',skin:'#eba88b',ears:true,old:true,
+  back:'',
+  front:`<path d="M26 60 C24 26 96 26 94 60Z" fill="#1e5b3b" stroke="${K}" stroke-width="3"/><rect x="22" y="48" width="76" height="16" rx="7" fill="#17452d" stroke="${K}" stroke-width="3"/><text x="60" y="60" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="9" fill="#fff">SANTA COOL</text><path d="M52 40 C56 30 66 30 70 38Z" fill="#e3262d"/><rect x="50" y="38" width="22" height="5" rx="2.5" fill="#fff"/>`,
+  body:`<path d="M10 140 C14 112 34 104 60 104 C86 104 106 112 110 140Z" fill="#203a32" stroke="${K}" stroke-width="3"/><path d="M42 104 L60 116 L78 104 L72 100 L60 108 L48 100Z" fill="#fff" stroke="${K}" stroke-width="2.5"/><path d="M14 126 h92" stroke="#fff" stroke-width="3" stroke-dasharray="3 5"/><path d="M16 134 l8 -5 l8 5 l8 -5 l8 5 l8 -5 l8 5 l8 -5 l8 5 l8 -5 l8 5 l8 -5" fill="none" stroke="#c51d23" stroke-width="2.5"/>`},
+ {id:'morena',skin:'#f1c4a3',lips:'#c4434a',
+  back:`<path d="M26 64 C24 94 20 124 28 138 L46 138 L46 98 L74 98 L74 138 L92 138 C100 124 96 94 94 64Z" fill="#5c3621" stroke="${K}" stroke-width="3"/>`,
+  front:`<path d="M30 66 C36 58 50 58 60 62 C70 58 84 58 90 66 L92 86 C86 74 80 68 72 66 C66 64 62 64 60 66 C58 64 54 64 48 66 C40 68 34 74 28 86Z" fill="#5c3621" stroke="${K}" stroke-width="2.5"/>`+HAT_RED(),
+  body:`<path d="M10 140 C14 112 34 104 60 104 C86 104 106 112 110 140Z" fill="#1f2a48" stroke="${K}" stroke-width="3"/><rect x="24" y="116" width="10" height="16" rx="2" fill="#fff"/><rect x="40" y="114" width="14" height="8" rx="2" fill="#d4232b"/><path d="M64 116 l6 16 l6 -16" fill="none" stroke="#fff" stroke-width="4"/><rect x="84" y="118" width="12" height="12" rx="2" fill="#d4232b"/>`},
+ {id:'novia',skin:'#f6d3b8',lips:'#d9737a',
+  back:`<path d="M28 68 C28 34 92 34 92 68 C92 80 88 88 86 92 L34 92 C32 88 28 80 28 68Z" fill="#e8c47e" stroke="${K}" stroke-width="3"/>`,
+  front:`<path d="M30 68 C32 46 52 38 60 46 C68 38 88 46 90 68 C84 54 72 50 62 52 C56 52 38 54 30 68Z" fill="#e8c47e" stroke="${K}" stroke-width="2.5"/><path d="M33 66 C28 80 36 92 30 106 M87 66 C92 80 84 92 90 106" fill="none" stroke="#d9a95a" stroke-width="4" stroke-linecap="round"/>`,
+  body:`<path d="M10 140 C14 112 34 104 60 104 C86 104 106 112 110 140Z" fill="#f8f4ee" stroke="${K}" stroke-width="3"/><path d="M48 100 h24 v8 h-24Z" fill="#f8f4ee" stroke="${K}" stroke-width="2.5"/><g fill="none" stroke="#d8cfc2" stroke-width="2"><circle cx="30" cy="124" r="4"/><circle cx="44" cy="118" r="4"/><circle cx="60" cy="126" r="4"/><circle cx="76" cy="118" r="4"/><circle cx="90" cy="126" r="4"/><circle cx="50" cy="134" r="4"/><circle cx="72" cy="134" r="4"/></g><path d="M92 104 C92 112 106 112 106 104Z M99 111 v14 M93 126 h12" fill="#fff6d0" stroke="${K}" stroke-width="2.5"/>`},
+ {id:'novio',skin:'#ecbf9f',ears:true,glasses:true,
+  back:'',
+  front:`<path d="M28 68 C22 40 40 24 60 26 C84 24 100 40 92 68 C90 58 86 54 80 54 C72 46 50 46 40 54 C34 54 30 60 28 68Z" fill="#2a1b14" stroke="${K}" stroke-width="3"/><path d="M38 38 C44 30 52 30 56 36 M62 32 C70 26 80 30 82 38" fill="none" stroke="#4a3328" stroke-width="2.5" stroke-linecap="round"/>`,
+  body:`<path d="M10 140 C14 112 34 104 60 104 C86 104 106 112 110 140Z" fill="#1d2b55" stroke="${K}" stroke-width="3"/><path d="M48 104 L60 128 L72 104Z" fill="#fff" stroke="${K}" stroke-width="2.5"/><path d="M56 108 h8 l-2 4 l4 18 l-6 6 l-6 -6 l4 -18Z" fill="#8ec8ef" stroke="${K}" stroke-width="2"/><path d="M48 104 L40 122 L54 118 M72 104 L80 122 L66 118" fill="none" stroke="${K}" stroke-width="2.5"/>`}
+];
+function faceSVG(c,mood){
+ if(c.dog)return dogSVG(mood);
+ const eyes=mood==='happy'?`<path d="M42 72 Q48 65 54 72 M66 72 Q72 65 78 72" fill="none" stroke="${K}" stroke-width="3.2" stroke-linecap="round"/>`:`<circle cx="48" cy="72" r="3.6" fill="${K}"/><circle cx="72" cy="72" r="3.6" fill="${K}"/>`;
+ const brows={happy:'M41 61 Q48 56 55 60 M65 60 Q72 56 79 61',sad:'M41 63 L55 58 M65 58 L79 63',angry:'M41 58 L55 64 M65 64 L79 58'}[mood];
+ const mouth={happy:`<path d="M47 86 Q60 102 73 86Z" fill="${c.lips||'#7a2430'}" stroke="${K}" stroke-width="2.5"/><path d="M50 87 H70" stroke="#fff" stroke-width="3"/>`,
+  sad:`<path d="M50 93 Q60 86 70 93" fill="none" stroke="${c.lips||K}" stroke-width="3.2" stroke-linecap="round"/>`,
+  angry:`<path d="M49 93 Q60 82 71 93 Q60 99 49 93Z" fill="#5a1520" stroke="${K}" stroke-width="2.5"/><path d="M52 90 H68" stroke="#fff" stroke-width="2.5"/>`}[mood];
+ const ears=c.ears?`<ellipse cx="29" cy="76" rx="6" ry="9" fill="${c.skin}" stroke="${K}" stroke-width="3"/><ellipse cx="91" cy="76" rx="6" ry="9" fill="${c.skin}" stroke="${K}" stroke-width="3"/>`:'';
+ const old=c.old?`<path d="M40 79 q4 3 8 0 M72 79 q4 3 8 0 M44 96 q-4 4 -2 8 M76 96 q4 4 2 8" fill="none" stroke="#b9765a" stroke-width="2"/>`:'';
+ const gl=c.glasses?`<g fill="rgba(255,255,255,.25)" stroke="#a89584" stroke-width="2.2"><circle cx="48" cy="72" r="10"/><circle cx="72" cy="72" r="10"/></g><path d="M58 71 q2 -3 4 0 M38 70 L30 68 M82 70 L90 68" stroke="#a89584" stroke-width="2.2" fill="none"/>`:'';
+ const cheeks=mood==='happy'?`<circle cx="40" cy="84" r="5" fill="#ff8fa8" opacity=".7"/><circle cx="80" cy="84" r="5" fill="#ff8fa8" opacity=".7"/>`:'';
+ const fx=mood==='sad'?`<path class="tear" d="M43 78 q-4 7 0 9 q4 -2 0 -9Z" fill="#6cc4ff" stroke="${K}" stroke-width="1.5"/>`:mood==='angry'?`<g class="steam" fill="#fff" stroke="${K}" stroke-width="2"><circle cx="16" cy="40" r="6"/><circle cx="10" cy="30" r="4"/><circle cx="104" cy="40" r="6"/><circle cx="110" cy="30" r="4"/></g><ellipse cx="60" cy="76" rx="28" ry="30" fill="#ff3b3b" opacity=".16"/>`:'';
+ return `<svg viewBox="0 0 120 140" aria-hidden="true">${c.back}${c.body}<rect x="52" y="96" width="16" height="12" fill="${c.skin}"/>${ears}<ellipse cx="60" cy="74" rx="30" ry="33" fill="${c.skin}" stroke="${K}" stroke-width="3"/>${old}${cheeks}${eyes}<path d="${brows}" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/><path d="M60 76 Q64 83 58 84" fill="none" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/>${mouth}${gl}${c.front}${fx}</svg>`;
+}
+function dogSVG(mood){
+ const eyes=mood==='happy'?`<path d="M44 66 Q49 60 54 66 M66 66 Q71 60 76 66" fill="none" stroke="${K}" stroke-width="3.2" stroke-linecap="round"/>`:`<circle cx="49" cy="66" r="4.5" fill="${K}"/><circle cx="71" cy="66" r="4.5" fill="${K}"/><circle cx="50.5" cy="64.5" r="1.5" fill="#fff"/><circle cx="72.5" cy="64.5" r="1.5" fill="#fff"/>`;
+ const brows=mood==='angry'?`<path d="M42 56 L54 61 M66 61 L78 56" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`:mood==='sad'?`<path d="M42 59 L54 55 M66 55 L78 59" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`:'';
+ const mouth=mood==='happy'?`<path d="M52 84 Q60 92 68 84" fill="none" stroke="${K}" stroke-width="2.5"/><path d="M57 87 q3 10 6 0Z" fill="#ff7a93" stroke="${K}" stroke-width="2"/>`:mood==='angry'?`<path d="M50 86 Q60 80 70 86 L66 90 L62 86 L58 90 L54 86Z" fill="#fff" stroke="${K}" stroke-width="2.2"/>`:`<path d="M52 88 Q60 82 68 88" fill="none" stroke="${K}" stroke-width="2.5"/>`;
+ const ears=mood==='sad'?`<path d="M30 56 C16 66 18 84 26 90 C30 76 34 66 36 60Z M90 56 C104 66 102 84 94 90 C90 76 86 66 84 60Z"`:`<path d="M32 54 C22 36 26 24 30 22 C38 32 42 42 44 50Z M88 54 C98 36 94 24 90 22 C82 32 78 42 76 50Z"`;
+ return `<svg viewBox="0 0 120 140" aria-hidden="true"><path d="M22 140 C22 112 38 102 60 102 C82 102 98 112 98 140Z" fill="#d22a2f" stroke="${K}" stroke-width="3"/><path d="M26 122 h68" stroke="#fff" stroke-width="4" stroke-dasharray="4 4"/><path d="M30 132 h60" stroke="#2c8a4b" stroke-width="3"/>${ears} fill="#b07a3e" stroke="${K}" stroke-width="3"/><path d="M28 70 C24 104 40 112 60 112 C80 112 96 104 92 70 C92 46 28 46 28 70Z" fill="#d9ad6e" stroke="${K}" stroke-width="3"/><path d="M34 90 C30 100 34 110 40 112 M86 90 C90 100 86 110 80 112 M48 100 l-2 10 M72 100 l2 10" fill="none" stroke="#b98a4c" stroke-width="2.5"/><path d="M50 44 C54 34 66 34 70 44 C66 40 54 40 50 44Z" fill="#d9ad6e" stroke="${K}" stroke-width="2.5"/><circle cx="60" cy="40" r="4" fill="#e3262d" stroke="${K}" stroke-width="2"/>${eyes}${brows}<ellipse cx="60" cy="77" rx="6" ry="4.5" fill="${K}"/>${mouth}${mood==='angry'?`<g class="steam" fill="#fff" stroke="${K}" stroke-width="2"><circle cx="14" cy="36" r="5"/><circle cx="106" cy="36" r="5"/></g>`:''}${mood==='sad'?`<path class="tear" d="M45 72 q-4 7 0 9 q4 -2 0 -9Z" fill="#6cc4ff" stroke="${K}" stroke-width="1.5"/>`:''}</svg>`;
+}
+const LINES={
+ happy:['Bravo, Óscar !','Tu es des nôtres !','Chapeau bas !','On trinque à toi !','Ouaf ouaf !','Quel talent !','Magnifique !'],
+ sad:['Bof… peut mieux faire.','Encore un effort…','Tu nous déçois un peu.','Hmm, pas terrible.','Ouin…','On y croit encore…'],
+ angry:['Mais enfin, Óscar !','Au travail, tout de suite !','Ce n\'est pas sérieux !','Inadmissible !','Grrr… ouaf !','Tu révises ou quoi ?!']};
+function jury(n){
+ const mood=n>=11?'happy':n>=6?'sad':'angry';
+ const L=shuf(LINES[mood].slice());
+ const head={happy:'¡La familia está orgullosa de ti!',sad:'La familia esperaba un poquito más…',angry:'¡La familia está muy enfadada!'}[mood];
+ let h=0;const hum=L.filter(x=>!/ouaf|ouin/i.test(x));
+ return `<div class="jury ${mood}"><p class="jh f">${head}</p><div class="jrow">${CH.map((c,i)=>`<figure class="pp" style="--d:${i*.12}s"><span class="jb">${esc(c.dog?(mood==='angry'?'Grrr… ouaf !':mood==='sad'?'Ouin…':'Ouaf ouaf !'):hum[h++%hum.length])}</span>${faceSVG(c,mood)}</figure>`).join('')}</div></div>`;
+}
+
+/* ---------- list ---------- */
+let LF='all',LN=80,study=false;
+const FIL=[['all','Todas'],['g','Verde'],['o','Naranja'],['n','Sin ver'],['c2','Solo C2']];
+$('#lfil').innerHTML=FIL.map(([k,t])=>`<button class="chip" data-f="${k}" aria-pressed="${k==='all'}">${t}</button>`).join('');
+$('#lfil').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;LF=b.dataset.f;LN=80;$$('#lfil .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));renderList()};
+$('#lq').oninput=()=>{LN=80;renderList()};$('#ltheme').onchange=()=>{LN=80;renderList()};
+$('#lmore').onclick=()=>{LN+=120;renderList()};
+$('#lstudy').onclick=()=>{study=!study;$('#lstudy').setAttribute('aria-pressed',study);$('#lstudy').textContent=study?'Mostrar francés':'Ocultar francés';$('#words').classList.toggle('study',study)};
+function filtered(){
+ const q=deacc($('#lq').value.toLowerCase().trim()),th=$('#ltheme').value;
+ return W.filter(w=>{const s=st(w.id);
+  if(LF==='g'&&s!=='g'||LF==='o'&&s!=='o'||LF==='n'&&s||LF==='c2'&&!w.c2)return false;
+  if(th&&w.t!==th)return false;
+  return !q||deacc((w.fr+' '+w.es+' '+w.en+' '+(w.x||'')).toLowerCase()).includes(q)});
+}
+function rowHTML(w){const s=st(w.id);const ts=S.status[w.id]?.[1];
+ return `<div class="w ${s}" data-id="${w.id}"><span class="bar"></span><div><div class="fr">${esc(w.fr)}</div><div class="es">${esc(w.es)}${w.en?` <em>· ${esc(w.en)}</em>`:''}</div>${w.x?`<div class="x">${esc(w.x)}</div>`:''}<div class="meta">${esc(TH[w.t]||w.t)}${w.c2?' · C2':''}${ts?' · '+fmt(new Date(ts)):''}</div></div>
+ <div class="sw"><button class="bg" aria-pressed="${s==='g'}" aria-label="La sé (verde)" title="¡La sé!">✓</button><button class="bo" aria-pressed="${s==='o'}" aria-label="Aún no la sé (naranja)" title="Aún no">?</button></div></div>`}
+function renderList(){
+ const L=filtered();
+ const g=W.filter(w=>st(w.id)==='g').length,o=W.filter(w=>st(w.id)==='o').length;
+ $('#lcount').textContent=`${L.length} de ${W.length} · ${g} verdes · ${o} naranjas`;
+ $('#words').innerHTML=L.slice(0,LN).map(rowHTML).join('')||'<div class="empty">Nada por aquí. Prueba otro filtro.</div>';
+ $('#lmore').classList.toggle('hide',L.length<=LN);
+}
+$('#words').addEventListener('click',e=>{
+ const row=e.target.closest('.w');if(!row)return;const id=row.dataset.id;
+ if(e.target.closest('.bg,.bo')){const s=e.target.closest('.bg')?'g':'o';if(st(id)===s){delete S.status[id];dirtyStatus=true;queueSave()}else setStatus(id,s);row.outerHTML=rowHTML(byId[id]);renderHome();return}
+ if(study)row.classList.toggle('show');
+});
+
+/* ---------- progress ---------- */
+let per='d';
+$('#pper').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;per=b.dataset.p;$$('#pper .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));renderProg()};
+function series(){
+ const ks=Object.keys(S.days).filter(k=>S.days[k].t).sort();
+ if(per==='d')return ks.slice(-14).map(k=>({label:fmt(parseD(k)),r:S.days[k].r,t:S.days[k].t,key:k}));
+ const m={};for(const k of ks){const w=dkey(monday(parseD(k)));(m[w]||(m[w]={r:0,t:0})).r+=S.days[k].r;m[w].t+=S.days[k].t}
+ return Object.keys(m).sort().slice(-12).map(k=>({label:'sem. '+fmt(parseD(k)),r:m[k].r,t:m[k].t,key:k}));
+}
+function streak(){let n=0,d=new Date();if(!S.days[dkey(d)]?.t)d.setDate(d.getDate()-1);while(S.days[dkey(d)]?.t){n++;d.setDate(d.getDate()-1)}return n}
+const pct=(r,t)=>t?Math.round(r/t*100):0;
+function renderProg(){
+ const today=S.days[dkey()]||{r:0,t:0};
+ const mon=monday(new Date());let wr=0;for(const k in S.days)if(parseD(k)>=mon){wr+=S.days[k].r}
+ let R=0,T=0;for(const k in S.days){R+=S.days[k].r;T+=S.days[k].t}
+ $('#s1').textContent=today.r;$('#s2').textContent=pct(today.r,today.t)+'%';$('#s3').textContent=wr;$('#s4').textContent=pct(R,T)+'%';
+ const sr=series();
+ $('#log tbody').innerHTML=sr.slice().reverse().map(x=>`<tr><td>${esc(x.label)}</td><td class="n">${x.r}</td><td class="n">${x.t}</td><td class="n">${pct(x.r,x.t)}%</td><td class="hm"><div class="pbar"><i style="width:${pct(x.r,x.t)}%"></i></div></td></tr>`).join('');
+ drawChart(true);
+}
+let lastSeries='';
+function drawChart(animate){
+ const s=$('#chart'),Wd=s.clientWidth,H=s.clientHeight;if(!Wd)return;
+ const sr=series();
+ if(!sr.length){s.innerHTML='';$('#fig').querySelector('.empty')||$('#fig').insertAdjacentHTML('beforeend','<div class="empty" style="position:absolute;inset:0;display:grid;place-content:center"><svg viewBox="0 0 140 124"><use href="#croi"/></svg>Aún no hay datos. ¡Haz tu primera ronda!</div>');return}
+ $('#fig').querySelector('.empty')?.remove();
+ const narrow=Wd<520,pl=narrow?30:40,pr=20,pt=30,pb=34;
+ const x=i=>sr.length===1?(pl+Wd-pr)/2:pl+i*(Wd-pl-pr)/(sr.length-1),y=v=>pt+(100-v)*(H-pt-pb)/100;
+ const P=sr.map((d,i)=>[x(i),y(pct(d.r,d.t))]);
+ let path='M'+P[0].join(' ');for(let i=1;i<P.length;i++){const[a,b]=P[i-1],[c,d]=P[i],m=(a+c)/2;path+=` C${m} ${b} ${m} ${d} ${c} ${d}`}
+ const grid=[0,50,100].map(v=>`<line class="ax" x1="${pl}" x2="${Wd-pr}" y1="${y(v)}" y2="${y(v)}"/><text class="lbl" x="${pl-6}" y="${y(v)+4}" text-anchor="end">${v}%</text>`).join('');
+ const step=Math.ceil(sr.length/(narrow?4:8));
+ const labs=sr.map((d,i)=>i%step===0||i===sr.length-1?`<text class="lbl" x="${P[i][0]}" y="${H-10}" text-anchor="middle">${esc(narrow?d.label.replace('sem. ',''):d.label)}</text>`:'').join('');
+ const vals=sr.map((d,i)=>(!narrow||i===sr.length-1)?`<text class="val" x="${P[i][0]}" y="${P[i][1]-14}" text-anchor="middle">${pct(d.r,d.t)}%</text>`:'').join('');
+ s.innerHTML=grid+`<path class="area" d="${path} L${P[P.length-1][0]} ${y(0)} L${P[0][0]} ${y(0)}Z"/><path class="ln" id="ln" d="${path}"/>`+P.map(p=>`<circle class="pt" cx="${p[0]}" cy="${p[1]}" r="7"/>`).join('')+vals+labs+`<g id="rider"><use href="#croi" x="-26" y="-82" width="52" height="46"/></g>`;
+ const ln=$('#ln'),len=ln.getTotalLength(),rider=$('#rider');
+ const sig=JSON.stringify(sr)+per;const anim=animate&&sig!==lastSeries&&!matchMedia('(prefers-reduced-motion: reduce)').matches;lastSeries=sig;
+ const place=t=>{const p=ln.getPointAtLength(len*t);const bounce=Math.abs(Math.sin(t*Math.PI*sr.length))*-8;rider.setAttribute('transform',`translate(${p.x} ${p.y+bounce})`)};
+ if(!anim||len<1){place(1);return}
+ ln.style.strokeDasharray=len;ln.style.strokeDashoffset=len;const t0=performance.now(),D=1600;
+ const tick=now=>{const t=Math.min(1,(now-t0)/D),e=1-(1-t)**3;ln.style.strokeDashoffset=len*(1-e);place(e);if(t<1)requestAnimationFrame(tick);else ln.style.strokeDasharray=''};
+ requestAnimationFrame(tick);
+}
+const ro=new ResizeObserver(()=>drawChart(false));ro.observe($('#fig'));
+
+/* ---------- progress transfer ---------- */
+$('#xcopy').onclick=async()=>{const t='CROISSOU1:'+JSON.stringify(S);try{await navigator.clipboard.writeText(t);$('#xmsg').textContent='¡Copiado! Ahora pégalo en la otra versión.'}catch(e){$('#xbox').classList.remove('hide');$('#xtxt').value=t;$('#xtxt').select();$('#xmsg').textContent='Copia el texto del cuadro (selecciónalo y Copiar).'}};
+$('#xpaste').onclick=()=>{$('#xbox').classList.remove('hide');$('#xtxt').value='';$('#xtxt').focus()};
+$('#xgo').onclick=()=>{try{const v=$('#xtxt').value.trim().replace(/^CROISSOU1:/,'');const o=JSON.parse(v);let n=0;
+ for(const[k,x]of Object.entries(o.status||{})){if(!Array.isArray(x)||!byId[k])continue;const l=S.status[k];if(!l||x[1]>l[1]){S.status[k]=[x[0]==='g'?'g':'o',+x[1]||Date.now()];n++}}
+ for(const[k,d]of Object.entries(o.days||{})){if(!/^\d{4}-\d\d-\d\d$/.test(k))continue;const l=S.days[k];if(!l||(+d.t||0)>l.t){S.days[k]={r:+d.r||0,t:+d.t||0};dirtyDays.add(k)}}
+ dirtyStatus=true;queueSave();refresh();$('#xmsg').textContent='Importado: '+n+' palabras actualizadas.';$('#xbox').classList.add('hide')}catch(e){$('#xmsg').textContent='Ese texto no parece un progreso de Croissou.'}};
+
+/* ---------- home + routing ---------- */
+function renderHome(){
+ const g=W.filter(w=>st(w.id)==='g').length,o=W.filter(w=>st(w.id)==='o').length,n=W.length||1;
+ const m=$('#hm').children;m[0].style.width=(g/n*100)+'%';m[1].style.width=(o/n*100)+'%';
+ $('#hl').innerHTML=`<span><i class="dot" style="background:var(--green)"></i>${g} las sé</span><span><i class="dot" style="background:var(--orange)"></i>${o} por aprender</span><span><i class="dot" style="background:#fff"></i>${W.length-g-o} sin ver</span>`;
+ $('#listcount').textContent=`Las ${W.length} palabras y frases de la guía, en verde o naranja.`;
+ $('#streak').textContent='🔥 '+streak();
+ const t=S.days[dkey()];$('#say').textContent=t?.t?`Hoy: ${t.r}/${t.t} correctas. Encore ?`:'On y va ?';
+}
+function refresh(){renderHome();if(!$('#v-lista').classList.contains('hide'))renderList();if(!$('#v-progreso').classList.contains('hide'))renderProg()}
+function route(){
+ const h=location.hash.slice(1)||'inicio';
+ const v=h==='escribir'||h==='elegir'?'quiz':['lista','progreso'].includes(h)?h:'inicio';
+ $$('.view').forEach(x=>x.classList.toggle('hide',x.id!=='v-'+v));
+ $$('nav.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if(v==='quiz'){const mode=h==='escribir'?'write':'choose';if(!Q||Q.mode!==mode||$('#qplay').classList.contains('hide'))setup(mode)}
+ if(v==='lista')renderList();if(v==='progreso')renderProg();if(v==='inicio')renderHome();
+ window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+
+fetch('words.json').then(r=>r.json()).then(d=>{
+ W=d;W.forEach(w=>byId[w.id]=w);
+ const themes=[...new Set(W.map(w=>w.t))];
+ const opts='<option value="">Todos los temas</option>'+themes.map(t=>`<option value="${esc(t)}">${esc(TH[t]||t)} (${W.filter(w=>w.t===t).length})</option>`).join('');
+ $('#qtheme').innerHTML=opts;$('#ltheme').innerHTML=opts;
+ route();
+}).catch(()=>{$('#say').textContent='No pude cargar las palabras. Recarga la página.'});
+route();
+}
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body>
+</html>

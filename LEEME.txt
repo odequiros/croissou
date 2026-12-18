@@ -1,0 +1,11 @@
+CROISSOU — VERSIÓN SIN INTERNET
+
+1. Sube el contenido de esta carpeta (todos los archivos juntos) a un alojamiento web con HTTPS:
+   - Netlify Drop: app.netlify.com/drop  -> arrastra la carpeta y te da un enlace.
+   - o GitHub Pages / Cloudflare Pages.
+2. Abre ese enlace en Safari en el iPhone (con internet la primera vez).
+3. Compartir -> "Añadir a pantalla de inicio". Saldrá el icono del croissant.
+4. A partir de ahí funciona sin internet. Tu progreso se guarda en el propio iPhone.
+
+Para pasar tu progreso desde la versión de Claude: en Claude, Progreso -> "Copiar mi progreso";
+en esta versión, Progreso -> "Pegar progreso" -> Importar.
